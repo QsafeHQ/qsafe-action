@@ -1,5 +1,7 @@
 # Q Safe post-quantum scan action
 
+[![GitHub Marketplace](https://img.shields.io/badge/Marketplace-Q%20Safe%20post--quantum%20scan-blue?logo=github)](https://github.com/marketplace/actions/q-safe-post-quantum-scan)
+
 A composite GitHub Action that calls the public Q Safe scan API
 (`https://www.qsafe.in/api/v1/scan`) with your API key, prints the findings to
 the log and the job summary, saves a CycloneDX 1.6 CBOM, sets the score as an
