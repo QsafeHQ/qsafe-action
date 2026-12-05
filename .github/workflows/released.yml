@@ -1,0 +1,29 @@
+name: Verify released action
+
+on:
+  push:
+    tags:
+      - "v1"
+      - "v1.*"
+  workflow_dispatch:
+
+jobs:
+  scan:
+    name: Scan www.qsafe.in with v1
+    runs-on: ubuntu-latest
+    steps:
+      - id: qsafe
+        uses: QsafeHQ/qsafe-action@v1
+        with:
+          host: www.qsafe.in
+          email: hello@qsafe.in
+          min-score: "60"
+          checks: tls
+          require-pq: "false"
+      - run: echo "Score ${{ steps.qsafe.outputs.score }} (${{ steps.qsafe.outputs.label }}, ${{ steps.qsafe.outputs.pq-level }})"
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qsafe-cbom
+          path: qsafe-cbom.cdx.json

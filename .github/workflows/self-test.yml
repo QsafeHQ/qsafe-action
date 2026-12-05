@@ -1,0 +1,39 @@
+name: Self-test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "action.yml"
+      - "scan.sh"
+      - ".github/workflows/**"
+  pull_request:
+    paths:
+      - "action.yml"
+      - "scan.sh"
+      - ".github/workflows/**"
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  scan:
+    name: Scan www.qsafe.in
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: qsafe
+        uses: ./
+        with:
+          host: www.qsafe.in
+          email: hello@qsafe.in
+          min-score: "60"
+          checks: tls
+          require-pq: "false"
+      - run: echo "Score ${{ steps.qsafe.outputs.score }} (${{ steps.qsafe.outputs.label }}, ${{ steps.qsafe.outputs.pq-level }})"
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qsafe-cbom
+          path: qsafe-cbom.cdx.json

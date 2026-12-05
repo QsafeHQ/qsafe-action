@@ -1,0 +1,63 @@
+name: "Q Safe post-quantum scan"
+author: "Q Safe"
+description: "Scan a public host with the Q Safe API, write a job summary and CBOM, and fail under a score threshold."
+branding:
+  icon: "shield"
+  color: "green"
+inputs:
+  host:
+    description: "Hostname to scan, for example www.example.com"
+    required: true
+  api-key:
+    description: "Q Safe API key from https://www.qsafe.in/dashboard. Store it as a secret, e.g. secrets.QSAFE_API_KEY"
+    required: false
+    default: ""
+  email:
+    description: "Only needed without an API key: the work email that owns the scan (not emailed unless you ask the API to send a report)"
+    required: false
+    default: ""
+  min-score:
+    description: "Fail when the readiness score is below this number (0 disables)"
+    required: false
+    default: "60"
+  require-pq:
+    description: "Fail when the HTTPS edge accepts no post-quantum key exchange group"
+    required: false
+    default: "false"
+  checks:
+    description: "full, or tls to skip the SSH, mail, VPN, DNS and JWKS checks"
+    required: false
+    default: "full"
+  cbom-path:
+    description: "Where to write the CycloneDX 1.6 CBOM; leave empty to skip"
+    required: false
+    default: "qsafe-cbom.cdx.json"
+  api-url:
+    description: "API endpoint"
+    required: false
+    default: "https://www.qsafe.in/api/v1/scan"
+outputs:
+  score:
+    description: "Readiness score, 0 to 100"
+    value: ${{ steps.scan.outputs.score }}
+  pq-level:
+    description: "none, mlkem768 or mlkem1024"
+    value: ${{ steps.scan.outputs.pq_level }}
+  label:
+    description: "Readiness label"
+    value: ${{ steps.scan.outputs.label }}
+runs:
+  using: "composite"
+  steps:
+    - id: scan
+      shell: bash
+      env:
+        QS_HOST: ${{ inputs.host }}
+        QS_KEY: ${{ inputs.api-key }}
+        QS_EMAIL: ${{ inputs.email }}
+        QS_MIN: ${{ inputs.min-score }}
+        QS_REQUIRE_PQ: ${{ inputs.require-pq }}
+        QS_CHECKS: ${{ inputs.checks }}
+        QS_CBOM: ${{ inputs.cbom-path }}
+        QS_API: ${{ inputs.api-url }}
+      run: bash "${{ github.action_path }}/scan.sh"
